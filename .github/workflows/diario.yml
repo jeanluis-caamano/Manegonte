@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
+      url: ${{ steps.publicar.outputs.page_url || steps.publicar2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -63,14 +63,16 @@ jobs:
         if: steps.ya.outputs.listo == 'no'
         run: |
           set +e
+          # Los errores también van a un archivo para explicarlos en palabras sencillas al final.
           if [ "${{ github.event.schedule }}" = "7 16 * * *" ]; then
-            python recolector/recolectar.py --revisar-atraso
+            python recolector/recolectar.py --revisar-atraso 2> >(tee "$RUNNER_TEMP/errores.txt" >&2)
           else
-            python recolector/recolectar.py
+            python recolector/recolectar.py 2> >(tee "$RUNNER_TEMP/errores.txt" >&2)
           fi
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
 
       - name: Guardar datos
+        id: guardar
         if: steps.ya.outputs.listo == 'no'
         run: |
           git config user.name "github-actions[bot]"
@@ -91,8 +93,17 @@ jobs:
         if: steps.ya.outputs.listo == 'no'
         with:
           path: _site
+      # A veces GitHub no encuentra el paquete de la página medio segundo después de subirlo.
+      # Se espera 30 segundos y se intenta una vez más; solo se avisa si falla dos veces.
       - id: publicar
         if: steps.ya.outputs.listo == 'no'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Esperar antes de reintentar
+        if: steps.publicar.outcome == 'failure'
+        run: sleep 30
+      - id: publicar2
+        if: steps.publicar.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       - name: Prueba de aviso
@@ -101,8 +112,49 @@ jobs:
           echo "Fallo de prueba pedido a mano. Si llegó el correo, los avisos funcionan."
           exit 1
 
-      - name: Avisar si algo falló
-        if: steps.recolectar.outputs.codigo != '' && steps.recolectar.outputs.codigo != '0'
+      # Explica en inglés sencillo qué pasó; el texto sale arriba en la página de la corrida.
+      - name: What went wrong, in plain words
+        if: always()
+        env:
+          CODIGO: ${{ steps.recolectar.outputs.codigo }}
+          GUARDAR: ${{ steps.guardar.outcome }}
+          PUBLICAR2: ${{ steps.publicar2.outcome }}
+          PRUEBA: ${{ inputs.prueba_fallo }}
+          TRABAJO: ${{ job.status }}
         run: |
-          echo "El recolector encontró un problema. Revise el paso 'Recolectar informes'."
-          exit 1
+          python3 - <<'EOF'
+          import os, re, pathlib
+          E = os.environ.get
+          fecha = lambda s: "/".join(reversed(s.split("-")))
+          msgs = []
+          archivo = pathlib.Path(E("RUNNER_TEMP", "."), "errores.txt")
+          lineas = [l[7:] for l in archivo.read_text().splitlines() if l.startswith("ERROR: ")] if archivo.exists() else []
+          for l in lineas:
+              a = re.search(r"último día guardado es (\S+), hace (\d+) días", l)
+              if a:
+                  msgs.append(f"INDOMET hasn't posted a new daily report in {a[2]} days. The newest day on the page is {fecha(a[1])}. Nothing is broken on our side; if this goes on, check INDOMET's website.")
+              elif "dice que no existe" in l:
+                  msgs.append(f"INDOMET listed a report whose link doesn't open, so it was skipped. You won't get another email about this report. Link: {l.split(': INDOMET')[0]}")
+              else:
+                  url, _, motivo = l.partition(": ")
+                  msgs.append(f"INDOMET posted a report that couldn't be read cleanly, so it was skipped whole and none of its numbers were saved. You won't get another email about this report. What looked wrong: {motivo}. Report: {url}")
+          if E("CODIGO") not in ("", "0") and not lineas:
+              msgs.append("The program that reads INDOMET's reports stopped with an error before finishing. No new data was saved this time. The next run will try again.")
+          if E("GUARDAR") == "failure":
+              msgs.append("The new data couldn't be saved, so this run's reports weren't kept. The next run will download them again.")
+          if E("PUBLICAR2") == "failure":
+              msgs.append("The data was saved, but the page didn't update because GitHub's publishing failed twice in a row. The page still shows the previous version. The next run will try again; you only need to look into it if this email keeps coming for more than a day.")
+          if E("PRUEBA") == "true":
+              msgs.append("This was a test failure started by hand. If this email arrived, the alerts work.")
+          if E("TRABAJO") == "failure" and not msgs:
+              msgs.append("One of GitHub's own setup steps failed before anything was collected. Nothing was saved or changed. The next run will try again.")
+          resumen = os.environ.get("GITHUB_STEP_SUMMARY")
+          for m in msgs:
+              print(f"::error title=Manegonte::{m}")
+          if resumen and msgs:
+              with open(resumen, "a", encoding="utf-8") as f:
+                  f.write("## What went wrong\n\n" + "\n\n".join(msgs) + "\n")
+          if not msgs:
+              print("Everything worked.")
+          raise SystemExit(1 if msgs else 0)
+          EOF
