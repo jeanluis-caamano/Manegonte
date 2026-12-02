@@ -71,6 +71,12 @@ jobs:
           fi
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
 
+      # Estaciones nuevas de INDOMET: se ubican solas en el mapa. Nunca hace fallar la corrida.
+      - name: Ubicar estaciones nuevas en el mapa
+        if: steps.ya.outputs.listo == 'no'
+        continue-on-error: true
+        run: python recolector/ubicar.py
+
       - name: Guardar datos
         id: guardar
         if: steps.ya.outputs.listo == 'no'
@@ -85,7 +91,7 @@ jobs:
         if: steps.ya.outputs.listo == 'no'
         run: |
           mkdir -p _site
-          cp sitio/index.html data/observaciones.csv data/estado.json _site/
+          cp sitio/* data/observaciones.csv data/estado.json data/estaciones.csv _site/
 
       - uses: actions/configure-pages@v6
         if: steps.ya.outputs.listo == 'no'

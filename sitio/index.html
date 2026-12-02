@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mapa.css">
 <style>
   :root {
     --bg: #ffffff; --alt: #f7f8f7; --ink: #17181a; --mid: #5c6165; --dim: #8a8f93;
@@ -141,13 +142,35 @@
   <p class="fuente">Fuente: Instituto Dominicano de Meteorología (INDOMET), informes diarios publicados en indomet.gob.do. Una casilla vacía significa que la estación no reportó ese dato.</p>
 
   <nav class="modos" id="modos" aria-label="Modo">
-    <button data-modo="tabla" class="on">Tabla</button>
-    <button data-modo="analisis">Análisis</button>
-    <button data-modo="graficas">Gráficas</button>
+    <button data-modo="mapa" class="on">Mapa</button>
     <button data-modo="informes">Informes</button>
+    <button data-modo="analisis">Análisis</button>
+    <button data-modo="tabla">Tabla</button>
   </nav>
 
-  <section id="modo-tabla">
+  <section id="modo-mapa">
+    <div class="m-cabeza">
+      <div><h2 id="m-titulo">Lluvia de los últimos 30 días</h2><p class="sub" id="m-bajada"></p></div>
+      <div class="m-capas" role="group" aria-label="Qué lluvia mostrar">
+        <button data-capa="s30" aria-pressed="true">30 días</button>
+        <button data-capa="ayer" aria-pressed="false">Último informe</button>
+        <button data-capa="normal" aria-pressed="false">Año normal</button>
+      </div>
+    </div>
+    <div class="m-grid">
+      <div class="m-mapa">
+        <div class="m-lienzo" id="m-lienzo"><svg id="m-svg" role="img" aria-label="Mapa de lluvia de la República Dominicana con las estaciones"></svg><div class="m-tip" id="m-tip"></div></div>
+        <div class="m-leyenda" id="m-ley"></div>
+      </div>
+      <aside class="m-lado" aria-live="polite">
+        <div><label class="m-etq" for="m-escoger">Buscar estación</label><select id="m-escoger"></select></div>
+        <div id="m-det"></div>
+      </aside>
+    </div>
+    <p class="nota" id="m-nota"></p>
+  </section>
+
+  <section id="modo-tabla" hidden>
   <div class="fila vistas-barra">
     <div class="fila vistas" id="vistas"></div>
     <select id="elegir" hidden></select>
@@ -193,16 +216,6 @@
       <button class="abre-lista" data-lista="estacion"></button>
     </div>
     <div id="res-analisis"></div>
-    <div id="res-graficas" hidden>
-      <div class="fila panel">
-        <label class="fila" style="gap: 8px;">Tipo de gráfica <select id="g-tipo"></select></label>
-        <label class="fila" style="gap: 8px;" id="g-medida-l">Medida <select id="g-medida"></select></label>
-        <label class="fila" style="gap: 8px;" id="g-agrupar-l">Agrupar por <select id="g-agrupar"></select></label>
-        <button class="principal" id="g-descargar">Descargar imagen</button>
-      </div>
-      <p class="nota" id="g-nota"></p>
-      <div class="lienzo" id="g-lienzo"></div>
-    </div>
     <div id="res-informes" class="panel" hidden></div>
   </section>
 
@@ -700,29 +713,20 @@ async function iniciar() {
   document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarMenu(); });
   ponerVista("fecha");
   window.datosListos = true;
-  if (window.iniciarExtras) iniciarExtras(); // si el código de gráficas ya cargó; si no, arranca él al terminar
+  if (window.iniciarExtras) iniciarExtras(); // si el código de Análisis e Informes ya cargó; si no, arranca él al terminar
+  if (window.iniciarMapa) iniciarMapa();     // lo mismo con el mapa (mapa.js)
 }
 iniciar();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-/* ---------- Análisis y Gráficas ---------- */
+/* ---------- Análisis e Informes ---------- */
 const sel = { desde: "", hasta: "", provincia: null, localidad: null, estacion: null };
 const LISTAS = [
   { id: "provincia", nombre: "Provincia", plural: "provincias" },
   { id: "localidad", nombre: "Localidad", plural: "localidades" },
   { id: "estacion", nombre: "Estación", plural: "estaciones" },
 ];
-const TIPOS = [
-  { id: "temp", nombre: "Temperatura día a día (máxima y mínima)" },
-  { id: "lluvia", nombre: "Lluvia por día" },
-  { id: "comparar", nombre: "Comparar estaciones, provincias o localidades", medida: true, agrupar: true },
-  { id: "calendario", nombre: "Calendario día por día", medida: true },
-  { id: "anios", nombre: "Este año contra el año anterior", medida: true },
-];
-const MEDIDAS = { tmax: "Temperatura máxima", tmin: "Temperatura mínima", lluvia: "Lluvia" };
-const COLOR = { tmax: "#9a3412", tmin: "#002d62", lluvia: "#2f6fa3", previo: "#a3a8ab" };
-let modo = "tabla", grafica = null, primerDia = "";
+let modo = "mapa", primerDia = "";
 
 // Cada lista solo ofrece lo que cabe dentro de las listas anteriores (provincia > localidad > estación).
 function opcionesDe(id) {
@@ -758,13 +762,6 @@ const promedio = (filas, k) => {
   const v = filas.map(d => d[k]).filter(x => x !== null);
   return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
 };
-function porDia(S, k, desde, hasta) {
-  const m = new Map();
-  for (const d of S) if (d[k] !== null) { const e = m.get(d.fecha) || [0, 0]; e[0] += d[k]; e[1]++; m.set(d.fecha, e); }
-  const fechas = [];
-  for (let f = desde; f <= hasta; f = sumarDias(f, 1)) fechas.push(f);
-  return { fechas, valores: fechas.map(f => m.has(f) ? +(m.get(f)[0] / m.get(f)[1]).toFixed(1) : null) };
-}
 const tituloSeleccion = () => `${describirSeleccion()}, del ${fechaBonita(sel.desde)} al ${fechaBonita(sel.hasta)}`;
 
 /* ---------- Análisis ---------- */
@@ -839,117 +836,6 @@ function analizar() {
     if (total > publicados) puntos.push(`Ojo: INDOMET no publicó informe ${total - publicados} de esos ${total} días.`);
   }
   return h + `<ul class="hallazgos">${puntos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
-}
-
-/* ---------- Gráficas ---------- */
-const fondoBlanco = {
-  id: "fondoBlanco",
-  beforeDraw(c) { const x = c.ctx; x.save(); x.globalCompositeOperation = "destination-over"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.restore(); },
-};
-function nuevoLienzo(alto) {
-  if (grafica) { grafica.destroy(); grafica = null; }
-  const l = $("g-lienzo");
-  l.style.height = alto + "px";
-  l.innerHTML = '<canvas id="g-canvas"></canvas>';
-  return $("g-canvas");
-}
-const linea = (etiqueta, datosSerie, color, n) =>
-  ({ label: etiqueta, data: datosSerie, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: n > 60 ? 0 : 2, spanGaps: false, tension: 0 });
-
-function dibujar() {
-  const tipo = $("g-tipo").value, k = $("g-medida").value, T = TIPOS.find(t => t.id === tipo);
-  $("g-medida-l").hidden = !T.medida;
-  $("g-agrupar-l").hidden = !T.agrupar;
-  const S = subconjunto(sel.desde, sel.hasta), nEst = new Set(S.map(d => d.estacion)).size;
-  $("g-nota").textContent = S.length && nEst > 1 && tipo !== "comparar" ? `Con varias estaciones (${nEst}), cada punto es el promedio de todas.` : "";
-  if (!S.length) {
-    nuevoLienzo(120);
-    $("g-lienzo").innerHTML = '<p class="vacio">No hay datos para esta selección.</p>';
-    $("g-descargar").disabled = true;
-    return;
-  }
-  $("g-descargar").disabled = false;
-  if (tipo === "calendario") { dibujarCalendario(S, k); return; }
-  const opciones = {
-    responsive: true, maintainAspectRatio: false, animation: false,
-    plugins: { title: { display: true, text: tituloSeleccion(), align: "start", color: "#17181a", font: { size: 15, weight: "600" } }, legend: { position: "bottom" } },
-  };
-  const unidad = k === "lluvia" ? "mm" : "°C";
-
-  if (tipo === "temp") {
-    const a = porDia(S, "tmax", sel.desde, sel.hasta), b = porDia(S, "tmin", sel.desde, sel.hasta);
-    grafica = new Chart(nuevoLienzo(460), { type: "line", plugins: [fondoBlanco], options: { ...opciones, scales: { y: { title: { display: true, text: "°C" } } } },
-      data: { labels: a.fechas.map(fechaBonita), datasets: [linea("Máxima (°C)", a.valores, COLOR.tmax, a.fechas.length), linea("Mínima (°C)", b.valores, COLOR.tmin, b.fechas.length)] } });
-  } else if (tipo === "lluvia") {
-    const a = porDia(S, "lluvia", sel.desde, sel.hasta);
-    grafica = new Chart(nuevoLienzo(460), { type: "bar", plugins: [fondoBlanco], options: { ...opciones, scales: { y: { beginAtZero: true, title: { display: true, text: "mm" } } } },
-      data: { labels: a.fechas.map(fechaBonita), datasets: [{ label: "Lluvia (mm)", data: a.valores, backgroundColor: COLOR.lluvia }] } });
-  } else if (tipo === "comparar") {
-    const g = $("g-agrupar").value, m = new Map();
-    if (k === "lluvia") {
-      const porEst = new Map();
-      for (const d of S) if (d.lluvia !== null) { const e = porEst.get(d.estacion) || { t: 0, g: d[g] }; e.t += d.lluvia; porEst.set(d.estacion, e); }
-      for (const e of porEst.values()) { const x = m.get(e.g) || [0, 0]; x[0] += e.t; x[1]++; m.set(e.g, x); }
-    } else for (const d of S) if (d[k] !== null) { const x = m.get(d[g]) || [0, 0]; x[0] += d[k]; x[1]++; m.set(d[g], x); }
-    const filas = [...m].filter(([n]) => n).map(([n, [s, c]]) => [n, +(s / c).toFixed(1)]).sort((a, b) => b[1] - a[1]);
-    const etiqueta = k === "lluvia" ? (g === "estacion" ? "Lluvia total (mm)" : "Lluvia total promedio por estación (mm)")
-      : `${k === "tmax" ? "Máxima" : "Mínima"} promedio (°C)`;
-    grafica = new Chart(nuevoLienzo(Math.max(260, filas.length * 24 + 110)), { type: "bar", plugins: [fondoBlanco],
-      options: { ...opciones, indexAxis: "y", scales: { x: { beginAtZero: k === "lluvia", title: { display: true, text: unidad } } } },
-      data: { labels: filas.map(f => f[0]), datasets: [{ label: etiqueta, data: filas.map(f => f[1]), backgroundColor: COLOR[k] }] } });
-  } else if (tipo === "anios") {
-    const pd = anioAntes(sel.desde), ph = anioAntes(sel.hasta);
-    const a = porDia(S, k, sel.desde, sel.hasta), b = porDia(subconjunto(pd, ph), k, pd, ph);
-    const nombre = (d, h) => d.slice(0, 4) === h.slice(0, 4) ? d.slice(0, 4) : `${d.slice(0, 4)}–${h.slice(0, 4)}`;
-    grafica = new Chart(nuevoLienzo(460), { type: "line", plugins: [fondoBlanco], options: { ...opciones, scales: { y: { beginAtZero: k === "lluvia", title: { display: true, text: unidad } } } },
-      data: { labels: a.fechas.map(f => fechaBonita(f).slice(0, 5)), datasets: [
-        linea(`${MEDIDAS[k]}, ${nombre(sel.desde, sel.hasta)}`, a.valores, COLOR[k], a.fechas.length),
-        linea(`${MEDIDAS[k]}, ${nombre(pd, ph)}`, b.valores.slice(0, a.fechas.length), COLOR.previo, a.fechas.length)] } });
-  }
-}
-
-function mezcla(a, b, t) {
-  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const [x, y] = [p(a), p(b)];
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
-}
-function dibujarCalendario(S, k) {
-  const { fechas, valores } = porDia(S, k, sel.desde, sel.hasta);
-  const c = 16, m = 3, izq = 30, arriba = 62;
-  const hueco = new Date(fechas[0] + "T12:00:00Z").getUTCDay(); // la semana empieza el domingo
-  const semanas = Math.ceil((fechas.length + hueco) / 7);
-  const ancho = Math.max(620, izq + semanas * (c + m) + 20), alto = arriba + 7 * (c + m) + 56;
-  nuevoLienzo(alto + 26);
-  const cv = $("g-canvas");
-  cv.width = ancho * 2; cv.height = alto * 2; cv.style.width = ancho + "px"; cv.style.height = alto + "px";
-  const x = cv.getContext("2d");
-  x.scale(2, 2);
-  x.fillStyle = "#fff"; x.fillRect(0, 0, ancho, alto);
-  x.fillStyle = "#17181a"; x.font = "600 15px 'Libre Franklin', sans-serif"; x.fillText(tituloSeleccion(), 0, 18);
-  x.fillStyle = "#5c6165"; x.font = "12px 'Libre Franklin', sans-serif"; x.fillText(MEDIDAS[k] + (k === "lluvia" ? " (mm)" : " (°C)"), 0, 36);
-  const escala = { tmax: ["#fdf1ea", "#9a3412"], tmin: ["#e8eef6", "#002d62"], lluvia: ["#eaf0f7", "#002d62"] }[k];
-  const vals = valores.filter(v => v !== null), lo = Math.min(...vals), hi = Math.max(...vals);
-  x.font = "10px 'Libre Franklin', sans-serif"; x.fillStyle = "#8a8f93";
-  ["D", "L", "M", "M", "J", "V", "S"].forEach((d, i) => x.fillText(d, 8, arriba + i * (c + m) + 12));
-  fechas.forEach((f, i) => {
-    const col = Math.floor((i + hueco) / 7), fila = (i + hueco) % 7, px = izq + col * (c + m), py = arriba + fila * (c + m);
-    if (f.endsWith("-01") || i === 0) { x.fillStyle = "#5c6165"; x.fillText(MESES[Number(f.slice(5, 7)) - 1].slice(0, 3), px, arriba - 8); }
-    const v = valores[i];
-    x.fillStyle = v === null ? "#eeeff0" : mezcla(escala[0], escala[1], hi === lo ? 1 : (v - lo) / (hi - lo));
-    x.fillRect(px, py, c, c);
-  });
-  const ly = arriba + 7 * (c + m) + 22;
-  x.fillStyle = "#5c6165"; x.fillText(`${lo.toFixed(1)}`, izq, ly + 11);
-  for (let i = 0; i < 5; i++) { x.fillStyle = mezcla(escala[0], escala[1], i / 4); x.fillRect(izq + 34 + i * (c + 2), ly, c, c); }
-  x.fillStyle = "#5c6165"; x.fillText(`${hi.toFixed(1)}`, izq + 34 + 5 * (c + 2) + 6, ly + 11);
-  x.fillStyle = "#eeeff0"; x.fillRect(izq + 160, ly, c, c);
-  x.fillStyle = "#5c6165"; x.fillText("sin datos", izq + 160 + c + 6, ly + 11);
-}
-function descargarImagen() {
-  const a = document.createElement("a");
-  a.href = $("g-canvas").toDataURL("image/png");
-  a.download = `grafica_${$("g-tipo").value}_${sel.desde}_a_${sel.hasta}.png`;
-  a.click();
 }
 
 /* ---------- Informes ---------- */
@@ -1160,10 +1046,10 @@ function abrirLista(id, boton) {
 function ponerModo(nuevo) {
   modo = nuevo;
   document.querySelectorAll("#modos button").forEach(b => b.classList.toggle("on", b.dataset.modo === nuevo));
+  $("modo-mapa").hidden = nuevo !== "mapa";
   $("modo-tabla").hidden = nuevo !== "tabla";
-  $("modo-extra").hidden = nuevo === "tabla";
+  $("modo-extra").hidden = nuevo === "tabla" || nuevo === "mapa";
   $("res-analisis").hidden = nuevo !== "analisis";
-  $("res-graficas").hidden = nuevo !== "graficas";
   $("res-informes").hidden = nuevo !== "informes";
   $("inf-controles").hidden = nuevo !== "informes";
   $("panel-fechas").hidden = nuevo === "informes" && inf.marco !== "personalizado";
@@ -1173,7 +1059,6 @@ function actualizarExtra() {
   podar();
   document.querySelectorAll(".abre-lista").forEach(b => b.textContent = rotuloLista(LISTAS.find(l => l.id === b.dataset.lista)));
   if (modo === "analisis") $("res-analisis").innerHTML = analizar();
-  if (modo === "graficas") dibujar();
   if (modo === "informes") pintarInforme();
 }
 function cambiarRangoExtra() {
@@ -1183,7 +1068,6 @@ function cambiarRangoExtra() {
 }
 function iniciarExtras() {
   primerDia = datos.reduce((a, d) => d.fecha < a ? d.fecha : a, ultimo);
-  if (window.Chart) { Chart.defaults.font.family = "'Libre Franklin', sans-serif"; Chart.defaults.color = "#5c6165"; }
   const anos = [...new Set(datos.map(d => Number(d.fecha.slice(0, 4))))].sort();
   for (const p of ["sd", "sh"]) {
     for (let d = 1; d <= 31; d++) $(p + "-d").insertAdjacentHTML("beforeend", `<option value="${d}">${d}</option>`);
@@ -1193,11 +1077,6 @@ function iniciarExtras() {
   }
   sel.hasta = ultimo; sel.desde = sumarDias(ultimo, -29);
   ponerFechaElegida("sd", sel.desde); ponerFechaElegida("sh", sel.hasta);
-  $("g-tipo").innerHTML = TIPOS.map(t => `<option value="${t.id}">${t.nombre}</option>`).join("");
-  $("g-medida").innerHTML = Object.entries(MEDIDAS).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
-  $("g-agrupar").innerHTML = LISTAS.slice().reverse().map(l => `<option value="${l.id}">${l.nombre}</option>`).join("");
-  for (const id of ["g-tipo", "g-medida", "g-agrupar"]) $(id).onchange = dibujar;
-  $("g-descargar").onclick = descargarImagen;
   document.querySelectorAll(".abre-lista").forEach(b => b.onclick = () => abrirLista(b.dataset.lista, b));
   inf.anio = Number(ultimo.slice(0, 4)); inf.mes = Number(ultimo.slice(5, 7)); inf.semana = lunesDe(ultimo);
   pintarControlesInforme();
@@ -1209,9 +1088,10 @@ function iniciarExtras() {
     actualizarExtra();
   };
   $("modos").onclick = e => { const b = e.target.closest("button"); if (b) ponerModo(b.dataset.modo); };
-  if (!window.Chart) $("g-nota").textContent = "No se pudo cargar la herramienta de gráficas. Intente recargar la página.";
 }
 if (window.datosListos) iniciarExtras();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="mapa.js"></script>
 </body>
 </html>
