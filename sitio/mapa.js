@@ -13,7 +13,7 @@
     normal: { t: "Lluvia en un año normal", th: [0, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500], u: "mm al año", lista: "Las más lluviosas en un año normal" },
   };
   const MID = [250, 625, 875, 1125, 1375, 1625, 1875, 2250, 2750];
-  let arrancado = false, capa = "s30", elegida = -1, est = [], dias = [], IND = [], proj = null, gBandas = null, gEst = null, sinUbicar = 0, nFijo = 0;
+  let arrancado = false, capa = "s30", elegida = -1, est = [], dias = [], IND = [], proj = null, gBandas = null, gEst = null, sinUbicar = 0, nFijo = 0, nTotal = 0;
 
   const rampa = () => d3.interpolateRgbBasis(COLORES);
   const color = (i, n) => rampa()(i / (n - 1));
@@ -92,9 +92,9 @@
       document.querySelectorAll(".m-capas button").forEach(x => x.setAttribute("aria-pressed", x === b));
       pintarMapa();
     });
-    nFijo = est.filter(e => e.fijo).length;
+    nFijo = est.filter(e => e.fijo).length; nTotal = filas.size; // todas las que reportaron, ubicadas o no
     $("m-nota").textContent = `El mapa muestra las ${nFijo} estaciones que reportan casi todos los días (al menos 8 de cada 10 días del último año). ` +
-      `Las otras ${est.length - nFijo} estaciones de INDOMET reportan de vez en cuando: sus datos también cuentan para los colores, se pueden buscar arriba y aparecen completas en Informes y Tabla. ` +
+      `Las otras ${nTotal - nFijo} estaciones de INDOMET reportan de vez en cuando: sus datos también cuentan para los colores, se pueden buscar arriba y aparecen completas en Informes y Tabla. ` +
       "Los colores entre estaciones son estimados a partir de las estaciones más cercanas; en cada estación, el color es su propio dato. " +
       "La ubicación de cada estación es la del lugar de su nombre, según OpenStreetMap. \"Año normal\" viene del mapa oficial de precipitación normal anual 1971–2000 de INDOMET." +
       (sinUbicar ? ` ${plural(sinUbicar, "estación no aparece", "estaciones no aparecen")} en el mapa porque no se pudo ubicar.` : "") + " Datos: INDOMET.";
@@ -125,8 +125,8 @@
     bandas.forEach((b, i) => gBandas.append("path").attr("d", p(b)).attr("fill", color(i, C.th.length)).attr("stroke", i ? "rgba(255,255,255,.35)" : "none").attr("stroke-width", .6));
     $("m-titulo").textContent = C.t;
     const conAyer = est.filter(e => e.ayer !== null).length;
-    $("m-bajada").textContent = capa === "s30" ? `Del ${fechaBonita(dias[0])} al ${fechaBonita(ultimo)} · ${nFijo} estaciones en el mapa (las que reportan casi a diario), de ${est.length} con datos`
-      : capa === "ayer" ? `Informe del ${fechaBonita(ultimo)} · ${plural(conAyer, "estación", "estaciones")} con dato` : "Mapa oficial de INDOMET: promedio de 1971 a 2000";
+    $("m-bajada").textContent = capa === "s30" ? `Del ${rangoFechas(dias[0], ultimo)} · ${nFijo} estaciones en el mapa (las que reportan casi a diario), de ${nTotal} con datos`
+      : capa === "ayer" ? `Informe del ${fechaLarga(ultimo)} · ${plural(conAyer, "estación", "estaciones")} con dato` : "Mapa oficial de INDOMET: promedio de 1971 a 2000";
     const th = C.th;
     $("m-ley").innerHTML = `<strong>${C.u}</strong><div class="m-esc">${th.map((t, i) => `<div><i style="background:${color(i, th.length)}"></i><span>${i === 0 ? (capa === "normal" ? "<" + th[1] : "0") : i === th.length - 1 ? t + "+" : t}</span></div>`).join("")}</div>`;
     lado();
@@ -160,17 +160,17 @@
   function barras(e) {
     const vs = e.serie, va = e.serieAnt, todos = [...vs, ...va].filter(v => v !== null), mx = Math.max(10, ...todos), bw = 300 / 30;
     let h = `<svg viewBox="0 0 310 112" role="img" aria-label="Lluvia diaria de los últimos 30 días y de los mismos días del año pasado">`;
-    va.forEach((v, i) => { if (v) { const ht = Math.max(2, v / mx * 76); h += `<rect x="${i * bw + .5}" y="${86 - ht}" width="${bw - 1}" height="${ht}" fill="#d4d8db"><title>${fechaBonita(anioAntes(dias[i]))}: ${mm1(v)} mm</title></rect>`; } });
+    va.forEach((v, i) => { if (v) { const ht = Math.max(2, v / mx * 76); h += `<rect x="${i * bw + .5}" y="${86 - ht}" width="${bw - 1}" height="${ht}" fill="#d4d8db"><title>${fechaLarga(anioAntes(dias[i]))}: ${mm1(v)} mm</title></rect>`; } });
     vs.forEach((v, i) => {
       const x = i * bw + 2;
-      if (v === null) { h += `<rect x="${x}" y="85" width="${bw - 4}" height="1.5" fill="#8a8f93"><title>${fechaBonita(dias[i])}: sin informe</title></rect>`; return; }
+      if (v === null) { h += `<rect x="${x}" y="85" width="${bw - 4}" height="1.5" fill="#8a8f93"><title>${fechaLarga(dias[i])}: sin informe</title></rect>`; return; }
       const ht = Math.max(v > 0 ? 2 : 0, v / mx * 76);
-      h += `<rect x="${x}" y="${86 - ht}" width="${bw - 4}" height="${ht}" rx="1.5" fill="#3a7bb5"><title>${fechaBonita(dias[i])}: ${mm1(v)} mm</title></rect>`;
+      h += `<rect x="${x}" y="${86 - ht}" width="${bw - 4}" height="${ht}" rx="1.5" fill="#3a7bb5"><title>${fechaLarga(dias[i])}: ${mm1(v)} mm</title></rect>`;
     });
     h += `<line x1="0" x2="300" y1="86.5" y2="86.5" stroke="#e4e6e3"/>`;
     const ok = vs.filter(v => v !== null), im = ok.length ? vs.indexOf(Math.max(...ok)) : -1;
     if (im >= 0 && vs[im] > 0) h += `<text x="${Math.min(Math.max(im * bw + bw / 2, 14), 290)}" y="${86 - vs[im] / mx * 76 - 5}" text-anchor="middle" font-size="10" font-weight="600" fill="#17181a">${mm1(vs[im])}</text>`;
-    h += `<text x="0" y="102" font-size="10" fill="#5c6165">${fechaBonita(dias[0]).slice(0, 5)}</text><text x="300" y="102" font-size="10" fill="#5c6165" text-anchor="end">${fechaBonita(dias[29]).slice(0, 5)}</text></svg>`;
+    h += `<text x="0" y="102" font-size="10" fill="#5c6165">${fechaCorta(dias[0])}</text><text x="300" y="102" font-size="10" fill="#5c6165" text-anchor="end">${fechaCorta(dias[29])}</text></svg>`;
     return h + `<p class="m-ley-barras"><i style="background:#3a7bb5"></i>Este año <i style="background:#d4d8db"></i>Mismos días del año pasado</p>`;
   }
 
@@ -191,7 +191,7 @@
     const antes = e.s30Ant === null ? "" : ` En los mismos días del año pasado cayeron ${mm1(e.s30Ant)} mm.`;
     det.innerHTML = `<button class="m-volver" id="m-volver">← Todas las estaciones</button>
       <div><h3>${esc(e.n)}</h3><div class="m-sub">${esc(e.p)} · estación ${esc(e.tipo)}</div></div>
-      <div><div class="m-etq">Informe del ${fechaBonita(e.uf)}</div>
+      <div><div class="m-etq">Informe del ${fechaLarga(e.uf)}</div>
       <div class="m-cifras"><div><small>Máxima</small><b>${e.tmax === null ? "—" : mm1(e.tmax)}</b> <span>°C</span></div><div><small>Mínima</small><b>${e.tmin === null ? "—" : mm1(e.tmin)}</b> <span>°C</span></div><div><small>Lluvia</small><b>${e.ll === null ? "—" : mm1(e.ll)}</b> <span>mm</span></div></div></div>
       <div><div class="m-etq">Lluvia diaria, últimos 30 días</div>${barras(e)}</div>
       <p class="m-resumen">En los últimos 30 días cayeron <strong>${e.s30 === null ? "—" : mm1(e.s30)} mm</strong> en ${e.dl} de ${e.dias30} días con informe.${comp}${antes}</p>

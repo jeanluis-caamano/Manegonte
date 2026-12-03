@@ -288,7 +288,12 @@ function leerCSV(texto) {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const iso = (a, m, d) => `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-const fechaBonita = f => f.split("-").reverse().join("/");
+const fechaBonita = f => f.split("-").reverse().join("/"); // solo para la tabla y el Excel, que ordenan por fecha
+// En frases y títulos la fecha va en palabras, para que nadie la lea al revés (mes/día).
+const sinAnio = f => `${Number(f.slice(8))} de ${MESES[Number(f.slice(5, 7)) - 1]}`;
+const fechaLarga = f => `${sinAnio(f)} de ${f.slice(0, 4)}`;
+const fechaCorta = f => `${Number(f.slice(8))} ${MESES[Number(f.slice(5, 7)) - 1].slice(0, 3)}.`;
+const rangoFechas = (a, b) => a.slice(0, 4) === b.slice(0, 4) ? `${sinAnio(a)} al ${fechaLarga(b)}` : `${fechaLarga(a)} al ${fechaLarga(b)}`;
 const sumarDias = (f, n) => { const d = new Date(f + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const finDeMes = (a, m) => new Date(Date.UTC(a, m, 0)).getUTCDate();
 const serialExcel = f => Math.round((Date.parse(f + "T00:00:00Z") - Date.UTC(1899, 11, 30)) / 86400000);
@@ -681,7 +686,7 @@ async function iniciar() {
     }));
     ultimo = est.ultimo_dia;
     const [f, h] = est.actualizado.split("T");
-    $("estado").textContent = `Último día con datos: ${fechaBonita(ultimo)}. Revisado por última vez el ${fechaBonita(f)} a las ${h}.`;
+    $("estado").textContent = `Último día con datos: ${fechaLarga(ultimo)}. Revisado por última vez el ${fechaLarga(f)} a las ${h}, hora de la República Dominicana.`;
   } catch (e) {
     $("estado").textContent = "No se pudieron cargar los datos. Intente recargar la página.";
     return;
@@ -762,7 +767,7 @@ const promedio = (filas, k) => {
   const v = filas.map(d => d[k]).filter(x => x !== null);
   return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
 };
-const tituloSeleccion = () => `${describirSeleccion()}, del ${fechaBonita(sel.desde)} al ${fechaBonita(sel.hasta)}`;
+const tituloSeleccion = () => `${describirSeleccion()}, del ${rangoFechas(sel.desde, sel.hasta)}`;
 
 /* ---------- Análisis ---------- */
 function analizar() {
@@ -776,11 +781,11 @@ function analizar() {
 
   if (conMax.length) {
     const r = conMax.reduce((a, b) => b.tmax > a.tmax ? b : a);
-    puntos.push(`El día más caluroso fue en ${r.estacion}: ${r.tmax.toFixed(1)} °C el ${fechaBonita(r.fecha)}.`);
+    puntos.push(`El día más caluroso fue en ${r.estacion}: ${r.tmax.toFixed(1)} °C el ${fechaLarga(r.fecha)}.`);
   }
   if (conMin.length) {
     const r = conMin.reduce((a, b) => b.tmin < a.tmin ? b : a);
-    puntos.push(`La noche más fresca fue en ${r.estacion}: ${r.tmin.toFixed(1)} °C el ${fechaBonita(r.fecha)}.`);
+    puntos.push(`La noche más fresca fue en ${r.estacion}: ${r.tmin.toFixed(1)} °C el ${fechaLarga(r.fecha)}.`);
   }
   if (conLluvia.length) {
     const tot = new Map();
@@ -788,7 +793,7 @@ function analizar() {
     const [est, mm] = [...tot].reduce((a, b) => b[1] > a[1] ? b : a);
     if (mm > 0) {
       const r = conLluvia.reduce((a, b) => b.lluvia > a.lluvia ? b : a);
-      puntos.push(`Donde más llovió fue en ${est}, ${mm.toFixed(1)} mm en total. El aguacero más fuerte cayó en ${r.estacion} el ${fechaBonita(r.fecha)}: ${r.lluvia.toFixed(1)} mm.`);
+      puntos.push(`Donde más llovió fue en ${est}, ${mm.toFixed(1)} mm en total. El aguacero más fuerte cayó en ${r.estacion} el ${fechaLarga(r.fecha)}: ${r.lluvia.toFixed(1)} mm.`);
     } else puntos.push("No llovió en ninguna de las estaciones elegidas.");
   }
 
@@ -827,7 +832,7 @@ function analizar() {
       previo = d.fecha;
     }
   }
-  if (mejor && mejor.n >= 2) puntos.push(`La racha más larga sin lluvia fue de ${mejor.n} días seguidos en ${mejor.est}, del ${fechaBonita(mejor.ini)} al ${fechaBonita(mejor.fin)}.`);
+  if (mejor && mejor.n >= 2) puntos.push(`La racha más larga sin lluvia fue de ${mejor.n} días seguidos en ${mejor.est}, del ${rangoFechas(mejor.ini, mejor.fin)}.`);
 
   const ini = desde < primerDia ? primerDia : desde, fin = hasta > ultimo ? ultimo : hasta;
   if (ini <= fin) {
@@ -865,7 +870,7 @@ function pintarControlesInforme() {
   if (inf.marco === "semana") {
     const opc = [];
     for (let l = lunesDe(ultimo); l >= lunesDe(primerDia); l = sumarDias(l, -7))
-      opc.push(`<option value="${l}" ${l === inf.semana ? "selected" : ""}>${fechaBonita(l)} al ${fechaBonita(sumarDias(l, 6))}</option>`);
+      opc.push(`<option value="${l}" ${l === inf.semana ? "selected" : ""}>${rangoFechas(l, sumarDias(l, 6))}</option>`);
     h = `<span class="rotulo">Semana, de lunes a domingo</span><select id="inf-semana" aria-label="Semana">${opc.join("")}</select>`;
   } else if (inf.marco === "mes") h = `<span class="rotulo">Mes</span>${meses}${anios}`;
   else if (inf.marco === "trimestre") h = `<span class="rotulo">Tres meses, desde</span>${meses}${anios}`;
@@ -944,15 +949,15 @@ function calcularInforme() {
 
   const notas = [];
   if (filas.some(f => f.total && (f.total.falta || f.celdas.some(c => c.falta)))) notas.push("* Faltan días con informe en esa casilla, así que la lluvia real pudo ser mayor.");
-  if (hasta > ultimo) notas.push(`El período llega hasta el ${fechaBonita(hasta)}, pero el último día con datos es el ${fechaBonita(ultimo)}.`);
-  if (desde < primerDia) notas.push(`Los datos empiezan el ${fechaBonita(primerDia)}.`);
+  if (hasta > ultimo) notas.push(`El período llega hasta el ${fechaLarga(hasta)}, pero el último día con datos es el ${fechaLarga(ultimo)}.`);
+  if (desde < primerDia) notas.push(`Los datos empiezan el ${fechaLarga(primerDia)}.`);
   if (dobles) notas.push(`INDOMET publicó dos valores distintos para la misma estación en ${plural(dobles, "caso", "casos")}; esos días cuentan como sin informe.`);
   notas.push(`Días con lluvia: días con ${LLUVIA_DIA} mm o más. Los promedios son de las estaciones con dato en esa casilla.`);
   notas.push("Comparado con el año anterior: lluvia promedio por día con informe, frente a los mismos días de un año antes. Queda en blanco si alguno de los dos períodos tiene informe en menos de la mitad de los días, o si el año anterior no llovió.");
   notas.push("Solo aparecen las estaciones con al menos un informe en el período.");
   return {
     desde, hasta, partes, filas, notas, nEst: todas.length,
-    titulo: `Informe de lluvias, del ${fechaBonita(desde)} al ${fechaBonita(hasta)}`,
+    titulo: `Informe de lluvias, del ${rangoFechas(desde, hasta)}`,
     subtitulo: [...new Set([describirSeleccion(), plural(todas.length, "estación", "estaciones")])].join(" · ") + " · Fuente: INDOMET",
     encabezados: ["Estación", ...partes.map(p => p.nombre), "Total (mm)", "Días con lluvia", "Máx. en un día (mm)", "Días con informe", "Comparado con el año anterior"],
   };
