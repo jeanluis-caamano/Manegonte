@@ -111,6 +111,7 @@
   .modos button:hover { color: var(--ink); }
   .modos button.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
   .panel { margin-top: 16px; }
+  .desc { font-size: 15px; color: var(--mid); margin: 14px 0 0; max-width: 80ch; }
   #res-informes h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 2px; }
   .informe th, .informe td { padding: 6px 9px; }
   .informe .est { position: sticky; left: 0; background: #fff; white-space: nowrap; }
@@ -139,14 +140,14 @@
 <main>
   <h1>Temperaturas extremas y precipitaciones</h1>
   <p class="sub" id="estado">Cargando datos…</p>
-  <p class="fuente">Fuente: Instituto Dominicano de Meteorología (INDOMET), informes diarios publicados en indomet.gob.do. Una casilla vacía significa que la estación no reportó ese dato.</p>
+  <p class="fuente">Fuente: Instituto Dominicano de Meteorología (INDOMET), informes diarios publicados en indomet.gob.do.</p>
 
   <nav class="modos" id="modos" aria-label="Modo">
     <button data-modo="mapa" class="on">Mapa</button>
     <button data-modo="informes">Informes</button>
     <button data-modo="analisis">Análisis</button>
-    <button data-modo="tabla">Tabla</button>
   </nav>
+  <p class="desc" id="desc">Lluvia en todo el país; toque un círculo para ver los datos de esa estación.</p>
 
   <section id="modo-mapa">
     <div class="m-cabeza">
@@ -159,7 +160,7 @@
     </div>
     <div class="m-grid">
       <div class="m-mapa">
-        <div class="m-lienzo" id="m-lienzo"><svg id="m-svg" role="img" aria-label="Mapa de lluvia de la República Dominicana con las estaciones"></svg><div class="m-tip" id="m-tip"></div></div>
+        <div class="m-lienzo" id="m-lienzo"><svg id="m-svg" role="img" aria-label="Mapa de lluvia de la República Dominicana con las estaciones"></svg><div class="m-tip" id="m-tip"></div><div class="m-pista-mapa">Toque un círculo para ver los datos de esa estación</div></div>
         <div class="m-leyenda" id="m-ley"></div>
       </div>
       <aside class="m-lado" aria-live="polite">
@@ -170,8 +171,28 @@
     <p class="nota" id="m-nota"></p>
   </section>
 
-  <section id="modo-tabla" hidden>
-  <div class="fila vistas-barra">
+  <section id="modo-extra" hidden>
+    <div id="inf-controles" hidden>
+      <div class="m-capas panel" id="inf-vista" role="group" aria-label="Qué mostrar"><button data-vista="resumen" aria-pressed="true">Resumen de lluvia</button><button data-vista="diarios" aria-pressed="false">Datos diarios</button></div>
+      <div class="fila vistas panel" id="inf-marcos"></div>
+      <div class="fila panel" id="inf-elegir" style="gap: 6px;"></div>
+    </div>
+    <div class="fila panel" id="panel-fechas">
+      <span class="rotulo">Desde</span>
+      <select id="sd-d" aria-label="Desde, día"></select><select id="sd-m" aria-label="Desde, mes"></select><select id="sd-a" aria-label="Desde, año"></select>
+      <span class="rotulo">Hasta</span>
+      <select id="sh-d" aria-label="Hasta, día"></select><select id="sh-m" aria-label="Hasta, mes"></select><select id="sh-a" aria-label="Hasta, año"></select>
+    </div>
+    <div class="fila panel">
+      <button class="abre-lista" data-lista="provincia"></button>
+      <button class="abre-lista" data-lista="localidad"></button>
+      <button class="abre-lista" data-lista="estacion"></button>
+    </div>
+    <p class="nota panel"><span id="nota-casilla">Una casilla vacía significa que la estación no reportó ese dato. </span>"Localidad" es quien opera la estación, como la llama INDOMET (por ejemplo, INDOMET, el Ministerio de Agricultura o PRIVADA).</p>
+    <div id="res-analisis"></div>
+    <div id="res-informes" class="panel" hidden></div>
+    <div id="modo-tabla" hidden>
+  <div class="fila vistas-barra" hidden>
     <div class="fila vistas" id="vistas"></div>
     <select id="elegir" hidden></select>
     <span class="fila" id="elegir-fecha" hidden style="gap: 6px;">
@@ -197,26 +218,7 @@
     <button id="mas">Mostrar 100 filas más</button>
     <span class="nota" id="nota"></span>
   </div>
-  </section>
-
-  <section id="modo-extra" hidden>
-    <div id="inf-controles" hidden>
-      <div class="fila vistas panel" id="inf-marcos"></div>
-      <div class="fila panel" id="inf-elegir" style="gap: 6px;"></div>
     </div>
-    <div class="fila panel" id="panel-fechas">
-      <span class="rotulo">Desde</span>
-      <select id="sd-d" aria-label="Desde, día"></select><select id="sd-m" aria-label="Desde, mes"></select><select id="sd-a" aria-label="Desde, año"></select>
-      <span class="rotulo">Hasta</span>
-      <select id="sh-d" aria-label="Hasta, día"></select><select id="sh-m" aria-label="Hasta, mes"></select><select id="sh-a" aria-label="Hasta, año"></select>
-    </div>
-    <div class="fila panel">
-      <button class="abre-lista" data-lista="provincia"></button>
-      <button class="abre-lista" data-lista="localidad"></button>
-      <button class="abre-lista" data-lista="estacion"></button>
-    </div>
-    <div id="res-analisis"></div>
-    <div id="res-informes" class="panel" hidden></div>
   </section>
 
 </main>
@@ -338,6 +340,11 @@ function rangoFecha(op, a, b) {
 }
 
 function filasDeLaVista() {
+  // Dentro de Informes, "Datos diarios" usa el mismo período y las mismas estaciones que el resumen.
+  if (typeof rangoInforme === "function" && typeof sel !== "undefined" && sel.desde) {
+    const [a, b] = rangoInforme();
+    return datos.filter(d => d.fecha >= a && d.fecha <= b && LISTAS.every(l => !sel[l.id] || sel[l.id].has(d[l.id])));
+  }
   if (estado.vista === "fecha") return datos.filter(d => d.fecha >= estado.desde && d.fecha <= estado.hasta);
   if (!estado.valor) return [];
   return datos.filter(d => d[estado.vista] === estado.valor);
@@ -1048,23 +1055,38 @@ function abrirLista(id, boton) {
 }
 
 /* ---------- modos ---------- */
+let infVista = "resumen"; // dentro de Informes: "resumen" (lluvia por estación) o "diarios" (cada informe tal cual)
+const DESCRIPCION = {
+  mapa: "Lluvia en todo el país; toque un círculo para ver los datos de esa estación.",
+  resumen: "Cuánto llovió en cada estación en el período que usted elija, con totales por provincia, listo para descargar en Excel.",
+  diarios: "Cada informe diario de INDOMET tal como lo publicó: temperatura máxima, mínima y lluvia de cada estación.",
+  analisis: "Un resumen escrito del período elegido: el día más caluroso, la noche más fresca, dónde más llovió y cómo se compara con el año anterior.",
+};
+function ponerVistaInforme(v) {
+  infVista = v;
+  document.querySelectorAll("#inf-vista button").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === v));
+  ponerModo("informes");
+}
 function ponerModo(nuevo) {
   modo = nuevo;
   document.querySelectorAll("#modos button").forEach(b => b.classList.toggle("on", b.dataset.modo === nuevo));
+  const enInformes = nuevo === "informes";
   $("modo-mapa").hidden = nuevo !== "mapa";
-  $("modo-tabla").hidden = nuevo !== "tabla";
-  $("modo-extra").hidden = nuevo === "tabla" || nuevo === "mapa";
+  $("modo-extra").hidden = nuevo === "mapa";
   $("res-analisis").hidden = nuevo !== "analisis";
-  $("res-informes").hidden = nuevo !== "informes";
-  $("inf-controles").hidden = nuevo !== "informes";
-  $("panel-fechas").hidden = nuevo === "informes" && inf.marco !== "personalizado";
+  $("res-informes").hidden = !(enInformes && infVista === "resumen");
+  $("modo-tabla").hidden = !(enInformes && infVista === "diarios");
+  $("inf-controles").hidden = !enInformes;
+  $("nota-casilla").hidden = !enInformes;
+  $("panel-fechas").hidden = enInformes && inf.marco !== "personalizado";
+  $("desc").textContent = DESCRIPCION[enInformes ? infVista : nuevo];
   cerrarMenu(); actualizarExtra();
 }
 function actualizarExtra() {
   podar();
   document.querySelectorAll(".abre-lista").forEach(b => b.textContent = rotuloLista(LISTAS.find(l => l.id === b.dataset.lista)));
   if (modo === "analisis") $("res-analisis").innerHTML = analizar();
-  if (modo === "informes") pintarInforme();
+  if (modo === "informes") { if (infVista === "resumen") pintarInforme(); else { estado.visibles = PASO; repintar(); } }
 }
 function cambiarRangoExtra() {
   let desde = leerFechaElegida("sd"), hasta = leerFechaElegida("sh");
@@ -1083,7 +1105,12 @@ function iniciarExtras() {
   sel.hasta = ultimo; sel.desde = sumarDias(ultimo, -29);
   ponerFechaElegida("sd", sel.desde); ponerFechaElegida("sh", sel.hasta);
   document.querySelectorAll(".abre-lista").forEach(b => b.onclick = () => abrirLista(b.dataset.lista, b));
-  inf.anio = Number(ultimo.slice(0, 4)); inf.mes = Number(ultimo.slice(5, 7)); inf.semana = lunesDe(ultimo);
+  // Informes abre en el último mes completo: un mes recién empezado sale casi vacío.
+  const [ua, um] = [Number(ultimo.slice(0, 4)), Number(ultimo.slice(5, 7))];
+  const ref = Number(ultimo.slice(8)) === finDeMes(ua, um) ? ultimo : sumarDias(ultimo.slice(0, 8) + "01", -1);
+  inf.anio = Number(ref.slice(0, 4)); inf.mes = Number(ref.slice(5, 7)); inf.semana = lunesDe(ultimo);
+  estado.orden = { col: "fecha", dir: -1 };
+  $("inf-vista").onclick = e => { const b = e.target.closest("button"); if (b) ponerVistaInforme(b.dataset.vista); };
   pintarControlesInforme();
   $("inf-marcos").onclick = e => { const b = e.target.closest("button"); if (b) { inf.marco = b.dataset.marco; pintarControlesInforme(); actualizarExtra(); } };
   $("inf-elegir").onchange = e => {

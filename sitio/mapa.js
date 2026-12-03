@@ -13,7 +13,7 @@
     normal: { t: "Lluvia en un año normal", th: [0, 500, 750, 1000, 1250, 1500, 1750, 2000, 2500], u: "mm al año", lista: "Las más lluviosas en un año normal" },
   };
   const MID = [250, 625, 875, 1125, 1375, 1625, 1875, 2250, 2750];
-  let arrancado = false, capa = "s30", elegida = -1, est = [], dias = [], IND = [], proj = null, gBandas = null, gEst = null, sinUbicar = 0, nFijo = 0, nTotal = 0;
+  let arrancado = false, capa = "s30", elegida = -1, est = [], dias = [], IND = [], proj = null, gBandas = null, gEst = null, sinUbicar = 0, nFijo = 0, nTotal = 0, primera = true;
 
   const rampa = () => d3.interpolateRgbBasis(COLORES);
   const color = (i, n) => rampa()(i / (n - 1));
@@ -22,7 +22,7 @@
   const indAt = (lon, lat) => { const ch = (IND[Math.round((20 - lat) / .01)] || "")[Math.round((lon + 72.05) / .01)]; return ch && ch !== "." ? MID[+ch] : null; };
   const banda = v => { const t = CAPAS.normal.th; let i = 0; t.forEach((x, j) => { if (v >= x) i = j; }); return i === 0 ? "<" + t[1] : i === t.length - 1 ? t[i] + "+" : t[i] + "–" + t[i + 1]; };
   const val = (e, c) => c === "s30" ? e.s30 : c === "ayer" ? e.ayer : e.normal;
-  const etiqueta = (e, c) => { const v = val(e, c); return v === null ? "sin dato" : c === "normal" ? banda(v) : c === "ayer" ? mm1(v) : Math.round(v).toLocaleString("es-DO"); };
+  const etiqueta = (e, c) => { const v = val(e, c); return v === null ? "sin dato" : c === "normal" ? banda(v) : mm1(v); };
 
   async function iniciarMapa() {
     if (arrancado) return; arrancado = true;
@@ -58,22 +58,22 @@
     for (const u of leerCSV(ubic)) if (!lugar.has(u.estacion) || u.provincia) lugar.set(u.estacion, u);
     for (const [k, porFecha] of filas) {
       const u = lugar.get(k);
-      if (!u) { sinUbicar++; continue; }
+      if (!u) sinUbicar++; // sin ubicación: no sale en el mapa, pero sí en las listas y en la búsqueda
       const serie = dias.map(f => porFecha.has(f) ? porFecha.get(f).lluvia : null);
       const prev = previas.get(k), serieAnt = dias.map(f => { const d = prev && prev.get(anioAntes(f)); return d ? d.lluvia : null; });
       const con = serie.filter(v => v !== null), conAnt = serieAnt.filter(v => v !== null);
       const ult = ultimoInf.get(k), n = k, p = provDe.has(k) ? provDe.get(k)[1] : "";
-      const lon = Number(u.lon), lat = Number(u.lat);
-      est.push({ n, p, lon, lat, tipo: ult.tipo, serie, serieAnt, fijo: (diasDe.has(k) ? diasDe.get(k).size : 0) >= .8 * diasCon.size,
+      const lon = u ? Number(u.lon) : null, lat = u ? Number(u.lat) : null;
+      est.push({ n, p, lon, lat, tipo: ult.tipo, serie, serieAnt, fijo: !!u && (diasDe.has(k) ? diasDe.get(k).size : 0) >= .8 * diasCon.size,
         s30: con.length ? con.reduce((a, b) => a + b, 0) : null, dl: con.filter(v => v >= LLUVIA_DIA_MAPA).length, dias30: con.length,
         s30Ant: conAnt.length >= 15 ? conAnt.reduce((a, b) => a + b, 0) : null,
-        ayer: porFecha.has(ultimo) ? porFecha.get(ultimo).lluvia : null, normal: indAt(lon, lat),
+        ayer: porFecha.has(ultimo) ? porFecha.get(ultimo).lluvia : null, normal: u ? indAt(lon, lat) : null,
         uf: ult.fecha, tmax: ult.tmax, tmin: ult.tmin, ll: ult.lluvia });
     }
 
     proj = d3.geoMercator().fitExtent([[24, 24], [W - 24, H - 24]], dom);
     const geo = d3.geoPath(proj);
-    est.forEach(e => { [e.x, e.y] = proj([e.lon, e.lat]); });
+    est.forEach(e => { if (e.lon !== null) [e.x, e.y] = proj([e.lon, e.lat]); });
     const svg = d3.select("#m-svg").attr("viewBox", `0 0 ${W} ${H}`);
     svg.append("defs").append("clipPath").attr("id", "m-rd").append("path").attr("d", geo(dom));
     svg.append("text").attr("class", "m-mar").attr("x", W * .40).attr("y", 30).text("Océano Atlántico");
@@ -94,7 +94,7 @@
     });
     nFijo = est.filter(e => e.fijo).length; nTotal = filas.size; // todas las que reportaron, ubicadas o no
     $("m-nota").textContent = `El mapa muestra las ${nFijo} estaciones que reportan casi todos los días (al menos 8 de cada 10 días del último año). ` +
-      `Las otras ${nTotal - nFijo} estaciones de INDOMET reportan de vez en cuando: sus datos también cuentan para los colores, se pueden buscar arriba y aparecen completas en Informes y Tabla. ` +
+      `Las otras ${nTotal - nFijo} estaciones de INDOMET reportan de vez en cuando: sus datos también cuentan para los colores, se pueden buscar arriba y aparecen completas en Informes. ` +
       "Los colores entre estaciones son estimados a partir de las estaciones más cercanas; en cada estación, el color es su propio dato. " +
       "La ubicación de cada estación es la del lugar de su nombre, según OpenStreetMap. \"Año normal\" viene del mapa oficial de precipitación normal anual 1971–2000 de INDOMET." +
       (sinUbicar ? ` ${plural(sinUbicar, "estación no aparece", "estaciones no aparecen")} en el mapa porque no se pudo ubicar.` : "") + " Datos: INDOMET.";
@@ -108,7 +108,7 @@
       for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const ll = proj.invert([i * S, j * S]), z = ll ? indAt(ll[0], ll[1]) : null; v[j * gw + i] = z === null ? -1 : z; }
       return { v, gw, gh };
     }
-    const pts = est.filter(e => val(e, c) !== null).map(e => [e.x, e.y, val(e, c)]);
+    const pts = est.filter(e => e.lon !== null && val(e, c) !== null).map(e => [e.x, e.y, val(e, c)]);
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
       const x = i * S, y = j * S; let n = 0, d = 0;
       for (const [a, b, z] of pts) { const w = 1 / Math.pow((a - x) ** 2 + (b - y) ** 2 + 1, 1.5); n += w * z; d += w; }
@@ -135,8 +135,8 @@
   function puntos() {
     gEst.selectAll("*").remove();
     est.forEach((e, i) => {
-      if (!e.fijo && i !== elegida) return;
-      const g = gEst.append("g").attr("class", "m-est" + (i === elegida ? " sel" : "")).attr("tabindex", 0).attr("role", "button").attr("aria-label", e.n);
+      if (e.lon === null || (!e.fijo && i !== elegida)) return;
+      const g = gEst.append("g").attr("class", "m-est" + (i === elegida ? " sel" : "") + (primera ? " pulso" : "")).attr("tabindex", 0).attr("role", "button").attr("aria-label", e.n);
       g.append("circle").attr("class", "hit").attr("cx", e.x).attr("cy", e.y).attr("r", 12);
       g.append("circle").attr("class", "halo").attr("cx", e.x).attr("cy", e.y).attr("r", 14);
       g.append("circle").attr("class", "p").attr("cx", e.x).attr("cy", e.y).attr("r", 6);
@@ -148,6 +148,7 @@
       n.addEventListener("pointerenter", () => tip(e, true));
       n.addEventListener("pointerleave", () => tip(e, false));
     });
+    primera = false;
   }
   function tip(e, on) {
     const t = $("m-tip");
@@ -180,8 +181,7 @@
     if (elegida < 0) {
       const top = est.map((e, i) => ({ e, i, v: val(e, capa) })).filter(o => o.v !== null).sort((a, b) => b.v - a.v).slice(0, 8), mx = top.length ? top[0].v || 1 : 1;
       const th = C.th, ci = v => { let k = 0; th.forEach((t, j) => { if (v >= t) k = j; }); return color(k, th.length); };
-      det.innerHTML = `<p class="m-pista">Toque un punto del mapa para ver los datos de esa estación.</p>
-        <div><div class="m-etq">${C.lista}</div><ol class="m-rank">${top.map((o, k) => `<li><button data-i="${o.i}"><span class="i">${k + 1}</span><span class="nm">${esc(o.e.n)}</span><span class="v">${etiqueta(o.e, capa)} <small>mm</small></span><span class="m"><i style="width:${Math.max(2, o.v / mx * 100)}%;background:${ci(o.v)}"></i></span></button></li>`).join("")}</ol></div>`;
+      det.innerHTML = `<div><div class="m-etq">${C.lista}</div><ol class="m-rank">${top.map((o, k) => `<li><button data-i="${o.i}"><span class="i">${k + 1}</span><span class="nm">${esc(o.e.n)}</span><span class="v">${etiqueta(o.e, capa)} <small>mm</small></span><span class="m"><i style="width:${Math.max(2, o.v / mx * 100)}%;background:${ci(o.v)}"></i></span></button></li>`).join("")}</ol></div>`;
       det.querySelectorAll(".m-rank button").forEach(b => b.onclick = () => escoger(+b.dataset.i));
       return;
     }
@@ -190,15 +190,15 @@
     if (e.normal !== null && e.s30 !== null) { const r = e.s30 / (e.normal / 12); comp = r > 1.25 ? " Es más de lo que suele llover en un mes ahí." : r < .75 ? " Es menos de lo que suele llover en un mes ahí." : " Es más o menos lo que suele llover en un mes ahí."; }
     const antes = e.s30Ant === null ? "" : ` En los mismos días del año pasado cayeron ${mm1(e.s30Ant)} mm.`;
     det.innerHTML = `<button class="m-volver" id="m-volver">← Todas las estaciones</button>
-      <div><h3>${esc(e.n)}</h3><div class="m-sub">${esc(e.p)} · estación ${esc(e.tipo)}</div></div>
+      <div><h3>${esc(e.n)}</h3><div class="m-sub">${esc(e.p)} · estación ${esc(e.tipo)}</div>${e.lon === null ? '<p class="m-pista">Esta estación no aparece en el mapa porque no se pudo ubicar.</p>' : ""}</div>
       <div><div class="m-etq">Informe del ${fechaLarga(e.uf)}</div>
       <div class="m-cifras"><div><small>Máxima</small><b>${e.tmax === null ? "—" : mm1(e.tmax)}</b> <span>°C</span></div><div><small>Mínima</small><b>${e.tmin === null ? "—" : mm1(e.tmin)}</b> <span>°C</span></div><div><small>Lluvia</small><b>${e.ll === null ? "—" : mm1(e.ll)}</b> <span>mm</span></div></div></div>
       <div><div class="m-etq">Lluvia diaria, últimos 30 días</div>${barras(e)}</div>
       <p class="m-resumen">En los últimos 30 días cayeron <strong>${e.s30 === null ? "—" : mm1(e.s30)} mm</strong> en ${e.dl} de ${e.dias30} días con informe.${comp}${antes}</p>
-      <div class="m-botones"><button class="principal" id="m-informe">Ver informe de esta estación</button><button id="m-tabla">Ver en la tabla</button></div>`;
+      <div class="m-botones"><button class="principal" id="m-informe">Ver informe de esta estación</button><button id="m-tabla">Ver datos diarios</button></div>`;
     $("m-volver").onclick = () => escoger(-1);
-    $("m-informe").onclick = () => { sel.provincia = null; sel.localidad = null; sel.estacion = new Set([e.n]); ponerModo("informes"); };
-    $("m-tabla").onclick = () => { ponerModo("tabla"); ponerVista("estacion"); $("elegir").value = e.n; estado.valor = e.n; repintar(); };
+    $("m-informe").onclick = () => { sel.provincia = null; sel.localidad = null; sel.estacion = new Set([e.n]); ponerVistaInforme("resumen"); };
+    $("m-tabla").onclick = () => { sel.provincia = null; sel.localidad = null; sel.estacion = new Set([e.n]); ponerVistaInforme("diarios"); };
   }
   function escoger(i) { elegida = i; puntos(); lado(); }
 
