@@ -51876,3 +51876,89 @@ fecha,num,estacion,provincia,localidad,tipo,tmax,tmin,lluvia,informe
 2026-12-09,090,VILLA RIVA,DUARTE,HOSP. MPAL. ALICIA DE LEGENDRE,EMCI,30.2,20.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-09-de-Diciembre-2026.pdf
 2026-12-09,091,MICHES (EMA),EL SEIBO,PRIVADA,EMAP,29.3,21.6,,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-09-de-Diciembre-2026.pdf
 2026-12-09,092,VALLE NUEVO (EMA),LA VEGA,MARENA,EMAI,18.8,1.5,,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-09-de-Diciembre-2026.pdf
+2026-12-11,001,BASE AÉREA DE SAN ISIDRO,SANTO DOMINGO,FUERZA AÉREA DOMINICANA,EMCV,30.4,19.9,6.4,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,002,VALLE NUEVO (EMA),LA VEGA,MARENA,EMAI,19.8,2.1,1.8,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,003,LA VICTORIA,SANTO DOMINGO,CUERPO DE BOMBEROS,EMCI,32.0,19.5,0.4,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,004,ALTO BANDERA (EMA),LA VEGA,INTEC,EMAP,17.5,4.1,0.3,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,005,CABRERA,MARÍA TRINIDAD SÁNCHEZ,ESCUELA ARÍSTIDES FIALLO CABRAL,EMCI,32.0,24.0,0.3,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,006,VILLA VASQUEZ (EMA),MONTE CRISTI,JUNTA DE REGANTES,EMAI,,,0.2,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,007,HATO MAYOR,HATO MAYOR,MINISTERIO DE AGRICULTURA,EMCV,,,0.1,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,008,ALTAMIRA,PUERTO PLATA,HOSP. MPAL. DE ALTAMIRA,EMCI,32.6,18.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,009,ARENOSO (EMA),DUARTE,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,30.8,21.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,010,ARPT. ARROYO BARRIL,SAMANÁ,INDOMET,EMCI,31.0,22.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,011,ARPT. DE LA ROMANA,LA ROMANA,INDOMET,EMCI,31.0,20.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,012,ARPT. DE LAS AMÉRICAS,SANTO DOMINGO,INDOMET,EMCI,31.7,21.2,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,013,ARPT. DE PUNTA CANA,LA ALTAGRACIA,INDOMET,EMCI,30.8,22.6,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,014,ARPT. DEL CIBAO,SANTIAGO,INDOMET,EMCI,32.8,19.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,015,ARPT. EL CATEY,SAMANÁ,INDOMET,EMCI,29.0,20.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,016,ARPT. GREGORIO LUPERÓN,PUERTO PLATA,INDOMET,EMCI,30.5,20.6,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,017,ARPT. LA ISABELA,SANTO DOMINGO,INDOMET,EMCI,31.6,19.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,018,ARPT. MARÍA MONTEZ,BARAHONA,INDOMET,EMCI,33.2,20.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,019,ARROYO LORO,SAN JUAN,IDIAF,EMCI,33.2,16.3,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,020,BARRAQUITO (EMA),DUARTE,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,32.1,21.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,021,BAYAGUANA,MONTE PLATA,INDOMET,EMCI,32.2,19.8,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,022,BELLA VISTA (EMA),DISTRITO NACIONAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,023,BONAO,MONSEÑOR NOUEL,MINISTERIO DE AGRICULTURA,EMCV,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,024,BUCARA (EMA),SANTIAGO,MINISTERIO DE AGRICULTURA,EMAI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,025,CABRAL,BARAHONA,MINISTERIO DE AGRICULTURA,EMCV,32.8,20.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,026,CENTRO DE LOS HEROES (EMA),DISTRITO NACIONAL,MINISTERIO DE ENERGIA Y MINA,EMAP,31.0,24.2,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,027,CONSTANZA,LA VEGA,MINISTERIO DE AGRICULTURA,EMCI,27.0,11.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,028,CONSTANZA (EMA),LA VEGA,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,25.5,11.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,029,COTUI HOSP.MUNICIPAL (EMA),SÁNCHEZ RAMÍREZ,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,32.7,21.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,030,DAJABÓN,DAJABÓN,INSTITUTO POLITÉCNICO LOYOLA,EMCI,35.2,19.7,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,031,EL FACTOR (EMA),MARÍA TRINIDAD SÁNCHEZ,INTEC,EMAP,31.9,19.9,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,032,EL MILLON (EMA),DISTRITO NACIONAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,033,ELÍAS PIÑA,ELÍAS PIÑA,MINISTERIO DE AGRICULTURA,EMCV,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,034,ENRIQUILLO,BARAHONA,MINISTERIO DE AGRICULTURA,EMCV,34.0,22.7,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,035,ENSANCHE LA FE (EMA),DISTRITO NACIONAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,036,ESCONDIDO,PERAVIA,MINISTERIO DE AGRICULTURA,EMCV,31.0,23.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,037,GASPAR HERNÁNDEZ,ESPAILLAT,PROPIEDAD DEL EMPLEADO,EMCI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,038,GURABO,SANTIAGO,MINISTERIO DE AGRICULTURA,EMCV,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,039,HONDO VALLE,ELÍAS PIÑA,MINISTERIO DE AGRICULTURA,EMCI,27.5,16.8,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,040,JARABACOA,LA VEGA,INDRHI / MARENA,EMCI,31.6,16.4,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,041,JARABACOA (EMA),LA VEGA,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,29.3,17.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,042,JIMANÍ,INDEPENDENCIA,MINISTERIO DE AGRICULTURA,EMCI,35.2,21.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,043,JUMA BEJUCAL,MONSEÑOR NOUEL,IDIAF,EMCV,31.4,20.2,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,044,LA AGUSTINA (EMA),DISTRITO NACIONAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,045,LA VEGA,LA VEGA,IATESA,EMCI,33.0,19.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,046,LA YAGUITA (EMA),MONTE CRISTI,PROPIEDAD DEL VOLUNTARIO,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,047,LAS CANAS (EMA),MONTE CRISTI,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,31.1,20.1,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,048,LAS MATAS DE SANTA CRUZ (EMA,MONTE CRISTI,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,31.9,19.9,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,049,LOS CACICAZGOS (EMA),DISTRITO NACIONAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,050,LOS COCOS (EMA),BAHORUCO,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,051,LOS LLANOS,SAN PEDRO DE MACORÍS,MINISTERIO DE AGRICULTURA,EMCI,31.0,18.2,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,052,LOS PRADOS (EMA),DISTRITO NACIONAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,053,LOYOLA (EMA),SAN CRISTÓBAL,PRIVADA,EMAP,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,054,MAO,VALVERDE,INDRHI / MINISTERIO DE AGRICULTURA,EMCV,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,055,MICHES (EMA),EL SEIBO,PRIVADA,EMAP,29.7,20.3,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,056,MONCIÓN (EMA),SANTIAGO RODRÍGUEZ,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,30.4,17.7,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,057,MONTE CRISTI,MONTE CRISTI,INDOMET,EMCI,33.7,23.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,058,NAVARRETE,SANTIAGO,MINISTERIO DE AGRICULTURA,EMCV,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,059,OLIVARES,PEDERNALES,INDRHI,EMCI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,060,OVIEDO,PEDERNALES,CLÍNICA RURAL OVIEDO,EMCI,33.0,19.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,061,PADRE LAS CASAS,AZUA,HOSP. NTRA. SRA. DEL CARMEN,EMCI,33.1,15.8,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,062,PALO DE VIENTO (EMA),SAN JUAN,PRIVADA,EMAP,26.7,14.8,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,063,PALO ÍNDIO,PUERTO PLATA,MINISTERIO DE AGRICULTURA,EMCI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,064,PEDERNALES,PEDERNALES,INDRHI,EMCI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,065,PERALTA,AZUA,HOSP. MPAL. DE PERALTA,EMCI,31.0,12.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,066,POLO,BARAHONA,INDOCAFE,EMCI,27.6,16.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,067,PRESA DE TAVERAS (EMA),LA VEGA,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,32.1,18.2,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,068,RANCHO ARRIBA,SAN JOSÉ DE OCOA,CENTRO TECNOLÓGICO COMUNITARIO,EMCI,28.1,14.6,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,069,RESTAURACIÓN,DAJABÓN,MINISTERIO DE AGRICULTURA,EMCI,28.5,14.9,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,070,RÍO SAN JUAN,MARÍA TRINIDAD SÁNCHEZ,HOSP. MPAL. DR. DESIDERIO ACOSTA,EMCV,33.6,21.8,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,071,SABANA DE LA MAR,HATO MAYOR,INDOMET,EMCI,30.5,23.0,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,072,SABANA GRANDE DE BOYÁ,MONTE PLATA,MINISTERIO DE AGRICULTURA,EMCV,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,073,SABANETA (EMA),SANTIAGO RODRÍGUEZ,PROGRAMA MUNDIAL DE ALIMENTO,EMAP,34.6,19.6,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,074,SAJOMA (EMA),SANTIAGO,PLAN SIERRA,EMAI,31.8,21.4,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,075,SALCEDO,HERMANAS MIRABAL,PROPIEDAD DEL EMPLEADO,EMCI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,076,SAMANÁ,SAMANÁ,COMANDANCIA DE PUERTO DE SAMANÁ,EMCI,32.0,13.3,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,077,SAN CRISTÓBAL,SAN CRISTÓBAL,INSTITUTO POLITÉCNICO LOYOLA,EMCI,32.5,16.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,078,SAN JOSÉ DE OCOA,SAN JOSÉ DE OCOA,HOSP. SAN JOSÉ DE OCOA,EMCI,31.6,18.3,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,079,SAN RAFAEL DEL YUMA,LA ALTAGRACIA,MINISTERIO DE AGRICULTURA,EMCI,31.4,21.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,080,SÁNCHEZ,SAMANÁ,MINISTERIO DE AGRICULTURA,EMCI,29.9,19.3,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,081,SANTIAGO RODRÍGUEZ,SANTIAGO RODRÍGUEZ,INDOMET,EMCI,35.5,19.6,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,082,SANTO DOMINGO ESTE,SANTO DOMINGO,INDOMET,EMCI,31.7,23.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,083,TÁBARA ABAJO,AZUA,INDRHI,EMCI,32.0,18.5,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,084,VILLA GONZALE (EMA),SANTIAGO,IGLESIA,EMAI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,085,VILLA GONZALES,SANTIAGO,MINISTERIO DE AGRICULTURA,EMCI,,,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
+2026-12-11,086,VILLA RIVA,DUARTE,HOSP. MPAL. ALICIA DE LEGENDRE,EMCI,31.4,19.4,0.0,https://indomet.gob.do/wp-content/uploads/2026/12/Temperaturas-extremas-y-precipitaciones-11-de-Diciembre-2026.pdf
